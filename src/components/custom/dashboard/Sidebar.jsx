@@ -16,11 +16,13 @@ import {
   Stethoscope,
   CalendarDays,
   Settings,
+  ShieldCheck,
   ChevronLeft,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUIStore } from "@/store/uiStore";
+import useAuthStore from "@/store/authStore";
 
 const MENU = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -28,6 +30,7 @@ const MENU = [
   { label: "Patients", href: "/dashboard/patients", icon: Users },
   { label: "Doctors", href: "/dashboard/doctors", icon: Stethoscope },
   { label: "Appointments", href: "/dashboard/appointments", icon: CalendarDays },
+  { label: "Roles", href: "/dashboard/roles", icon: ShieldCheck },
   { label: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
 
@@ -37,6 +40,13 @@ export default function Sidebar() {
   const toggleCollapsed = useUIStore((s) => s.toggleSidebarCollapsed);
   const mobileOpen = useUIStore((s) => s.sidebarMobileOpen);
   const setMobileOpen = useUIStore((s) => s.setSidebarMobileOpen);
+  const profile = useAuthStore((s) => s.profile);
+
+  const filteredMenu = MENU.filter((item) => {
+    if (!item.moduleCode) return true;
+    if (profile?.isSuperAdmin) return true;
+    return !!profile?.permissions?.[item.moduleCode]?.view;
+  });
 
   return (
     <>
@@ -87,7 +97,7 @@ export default function Sidebar() {
 
         {/* Nav links */}
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {MENU.map(({ label, href, icon: Icon }) => {
+          {filteredMenu.map(({ label, href, icon: Icon }) => {
             const active =
               pathname === href ||
               (href !== "/dashboard" && pathname.startsWith(href));
