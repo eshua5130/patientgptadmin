@@ -2,11 +2,11 @@ export const ENDPOINTS = {
   // -------------------------
   // Auth & User Endpoints
   // -------------------------
-  LOGIN: "/auth/login",
+  LOGIN: "/platform/auth/login",
   // REGISTER: "/auth/register",
-  REFRESH_TOKEN: "/auth/refresh",
-  LOGOUT: "/auth/logout",
-  GET_USER_PROFILE: "/auth/me",
+  REFRESH_TOKEN: "/platform/auth/refresh",
+  LOGOUT: "/platform/auth/logout",
+  GET_USER_PROFILE: "/platform/auth/me",
 
   // -------------------------
   // Department Endpoints
@@ -26,6 +26,7 @@ export const ENDPOINTS = {
   GET_PLATFORM_ROLE_BY_ID: (id) => `/platform/roles/${id}`,
   CREATE_PLATFORM_ROLE: "/platform/roles",
   UPDATE_PLATFORM_ROLE: (id) => `/platform/roles/${id}`,
+  DELETE_PLATFORM_ROLE: (id) => `/platform/roles/${id}`,
 
   // Add more endpoints here as you build new features...
 };

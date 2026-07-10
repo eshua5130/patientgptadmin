@@ -1,12 +1,13 @@
 // querys/usePlatformRoleQuery.js
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/hooks/use-professional-toast";
 import {
   fetchPlatformModules,
   fetchPlatformRoles,
   fetchPlatformRoleById,
   createPlatformRole,
   updatePlatformRole,
+  deletePlatformRole,
 } from "@/apis/platformRoleApi";
 
 export const usePlatformModules = () => {
@@ -66,6 +67,24 @@ export const useUpdatePlatformRole = () => {
       toast.error(
         "Failed to update role",
         error?.response?.data?.message || "An error occurred while updating the role."
+      );
+    },
+  });
+};
+
+export const useDeletePlatformRole = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deletePlatformRole,
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["platformRoles"] });
+      toast.success("Role deleted", data?.message || "Platform role has been deleted successfully.");
+    },
+    onError: (error) => {
+      toast.error(
+        "Failed to delete role",
+        error?.response?.data?.message || "An error occurred while deleting the role."
       );
     },
   });

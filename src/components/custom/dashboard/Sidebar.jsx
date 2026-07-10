@@ -17,6 +17,10 @@ import {
   CalendarDays,
   Settings,
   ShieldCheck,
+  CreditCard,
+  FileText,
+  UserCog,
+  BellRing,
   ChevronLeft,
   X,
 } from "lucide-react";
@@ -24,14 +28,41 @@ import { cn } from "@/lib/utils";
 import { useUIStore } from "@/store/uiStore";
 import useAuthStore from "@/store/authStore";
 
-const MENU = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Departments", href: "/dashboard/departments", icon: Building2 },
-  { label: "Patients", href: "/dashboard/patients", icon: Users },
-  { label: "Doctors", href: "/dashboard/doctors", icon: Stethoscope },
-  { label: "Appointments", href: "/dashboard/appointments", icon: CalendarDays },
-  { label: "Roles", href: "/dashboard/roles", icon: ShieldCheck },
-  { label: "Settings", href: "/dashboard/settings", icon: Settings },
+const MENU_GROUPS = [
+  {
+    group: "CORE MANAGEMENT",
+    items: [
+      { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, moduleCode: "DASHBOARD" },
+      { label: "Organizations", href: "/dashboard/organizations", icon: Building2, moduleCode: "ORGANIZATIONS" },
+      { label: "Platform Users", href: "/dashboard/platform-users", icon: Users, moduleCode: "PLATFORM_USERS" },
+      { label: "Roles & Permissions", href: "/dashboard/roles", icon: ShieldCheck, moduleCode: "PLATFORM_ROLES" },
+    ],
+  },
+  {
+    group: "SUBSCRIPTIONS & REQUESTS",
+    items: [
+      { label: "Subscription Requests", href: "/dashboard/subscription-requests", icon: BellRing, moduleCode: "SUBSCRIPTION_REQUESTS" },
+    ],
+  },
+  {
+    group: "BILLING & FINANCE",
+    items: [
+      { label: "Payments", href: "/dashboard/billing", icon: CreditCard, moduleCode: "BILLING" },
+    ],
+  },
+  {
+    group: "ANALYTICS & REPORTING",
+    items: [
+      { label: "Reports", href: "/dashboard/reports", icon: FileText, moduleCode: "REPORTS" },
+    ],
+  },
+  {
+    group: "SYSTEM ADMINISTRATION",
+    items: [
+      { label: "Admin Users", href: "/dashboard/admin-users", icon: UserCog, moduleCode: "ADMIN_USERS" },
+      { label: "Settings", href: "/dashboard/settings", icon: Settings, moduleCode: "SETTINGS" },
+    ],
+  },
 ];
 
 export default function Sidebar() {
@@ -42,11 +73,15 @@ export default function Sidebar() {
   const setMobileOpen = useUIStore((s) => s.setSidebarMobileOpen);
   const profile = useAuthStore((s) => s.profile);
 
-  const filteredMenu = MENU.filter((item) => {
-    if (!item.moduleCode) return true;
-    if (profile?.isSuperAdmin) return true;
-    return !!profile?.permissions?.[item.moduleCode]?.view;
-  });
+  const filteredGroups = MENU_GROUPS.map((group) => {
+    const filteredItems = group.items.filter((item) => {
+      const adminData = profile?.admin || profile; // Fallback in case auth store changes
+      if (!item.moduleCode) return true;
+      if (adminData?.isSuperAdmin) return true;
+      return !!adminData?.permissions?.[item.moduleCode]?.view;
+    });
+    return { ...group, items: filteredItems };
+  }).filter((group) => group.items.length > 0);
 
   return (
     <>
@@ -60,7 +95,7 @@ export default function Sidebar() {
 
       <aside
         className={cn(
-          "fixed md:static inset-y-0 left-0 z-50 flex flex-col bg-white border-r border-emerald-100 shadow-xl md:shadow-none transition-all duration-300 ease-in-out",
+          "fixed md:static inset-y-0 left-0 z-50 flex flex-col bg-white border-r border-emerald-100 shadow-xl md:shadow-none transition-all duration-300 ease-in-out font-[family-name:var(--font-roboto)]",
           // mobile: slide in/out
           mobileOpen ? "translate-x-0" : "-translate-x-full",
           "md:translate-x-0",
@@ -96,31 +131,40 @@ export default function Sidebar() {
         </div>
 
         {/* Nav links */}
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {filteredMenu.map(({ label, href, icon: Icon }) => {
-            const active =
-              pathname === href ||
-              (href !== "/dashboard" && pathname.startsWith(href));
+        <nav className="flex-1 p-3 space-y-4 overflow-y-auto">
+          {filteredGroups.map((group, idx) => (
+            <div key={idx} className="space-y-1">
+              {!collapsed && (
+                <p className="px-3 text-xs font-semibold text-emerald-800/70 tracking-wider uppercase mb-2">
+                  {group.group}
+                </p>
+              )}
+              {group.items.map(({ label, href, icon: Icon }) => {
+                const active =
+                  pathname === href ||
+                  (href !== "/dashboard" && pathname.startsWith(href));
 
-            return (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setMobileOpen(false)} // close drawer after tap (mobile)
-                title={collapsed ? label : undefined} // tooltip when collapsed
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
-                  active
-                    ? "bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-sm shadow-emerald-500/30"
-                    : "text-gray-600 hover:bg-emerald-50 hover:text-emerald-700",
-                  collapsed && "md:justify-center md:px-0"
-                )}
-              >
-                <Icon className="h-5 w-5 shrink-0" />
-                <span className={cn(collapsed && "md:hidden")}>{label}</span>
-              </Link>
-            );
-          })}
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setMobileOpen(false)} // close drawer after tap (mobile)
+                    title={collapsed ? label : undefined} // tooltip when collapsed
+                    className={cn(
+                      "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
+                      active
+                        ? "bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-sm shadow-emerald-500/30"
+                        : "text-gray-600 hover:bg-emerald-50 hover:text-emerald-700",
+                      collapsed && "md:justify-center md:px-0"
+                    )}
+                  >
+                    <Icon className="h-5 w-5 shrink-0" />
+                    <span className={cn(collapsed && "md:hidden")}>{label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         {/* Collapse toggle (desktop only) */}

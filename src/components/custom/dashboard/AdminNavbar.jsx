@@ -3,7 +3,7 @@
 // components/custom/dashboard/AdminNavbar.jsx
 // Top bar: mobile hamburger (opens the sidebar drawer) + page title + user + logout.
 
-import { LogOut, Menu } from "lucide-react";
+import { LogOut, Menu, Bell } from "lucide-react";
 import useAuthStore from "@/store/authStore";
 import { useUIStore } from "@/store/uiStore";
 import { Button } from "@/components/ui/button";
@@ -33,6 +33,13 @@ export default function AdminNavbar() {
       </div>
 
       <div className="flex items-center gap-3">
+        {/* Notification Bell */}
+        <button className="relative p-2 text-gray-500 hover:text-emerald-700 transition-colors rounded-full hover:bg-emerald-50" aria-label="Notifications">
+          <Bell className="h-5 w-5" />
+          {/* Notification indicator dot */}
+          <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500 border border-white"></span>
+        </button>
+
         <div className="text-right leading-tight hidden sm:block">
           <p className="text-sm font-medium text-gray-900">{displayName}</p>
           <p className="text-xs text-gray-500">{profile?.role || "Administrator"}</p>

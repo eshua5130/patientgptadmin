@@ -9,6 +9,7 @@ export const fetchPlatformModules = async () => {
 
 export const fetchPlatformRoles = async () => {
   const { data } = await apiClient.get(ENDPOINTS.GET_PLATFORM_ROLES);
+  console.log("dflata form role is ", data)
   return data;
 };
 
@@ -24,5 +25,10 @@ export const createPlatformRole = async (roleData) => {
 
 export const updatePlatformRole = async ({ id, data }) => {
   const response = await apiClient.patch(ENDPOINTS.UPDATE_PLATFORM_ROLE(id), data);
+  return response.data;
+};
+
+export const deletePlatformRole = async (id) => {
+  const response = await apiClient.delete(ENDPOINTS.DELETE_PLATFORM_ROLE(id));
   return response.data;
 };

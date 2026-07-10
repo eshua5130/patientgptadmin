@@ -121,7 +121,7 @@ export default function RoleFormModal({ isOpen, onClose, roleToEdit }) {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-hidden flex flex-col p-0">
-        <form onSubmit={handleSubmit} className="flex flex-col h-full">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden min-h-0">
           <DialogHeader className="px-6 py-4 border-b border-gray-100">
             <DialogTitle className="text-xl font-bold text-gray-900">
               {isEditing ? "Edit Platform Role" : "Create Platform Role"}

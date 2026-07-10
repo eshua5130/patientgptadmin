@@ -1,4 +1,4 @@
-import { Open_Sans, Poppins, Rubik } from "next/font/google";
+import { Open_Sans, Poppins, Rubik, Roboto } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
 
@@ -20,6 +20,12 @@ const poppins = Poppins({
   weight: ["400", "500", "600", "700", "800"],
 });
 
+const roboto = Roboto({
+  subsets: ["latin"],
+  variable: "--font-roboto",
+  weight: ["400", "500", "700", "900"],
+});
+
 export const metadata = {
   title: "PatientGPT Admin",
   description: "Hospital administration dashboard",
@@ -29,7 +35,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body
-        className={`${openSans.variable} ${rubik.variable} ${poppins.variable} antialiased`}
+        className={`${openSans.variable} ${rubik.variable} ${poppins.variable} ${roboto.variable} antialiased`}
       >
         <Providers>{children}</Providers>
       </body>
